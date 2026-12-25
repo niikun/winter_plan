@@ -1,0 +1,1 @@
+/home/userniikun/project/winter_plan/coordinates/target/debug/examples/example: /home/userniikun/project/winter_plan/coordinates/examples/example.rs /home/userniikun/project/winter_plan/coordinates/src/lib.rs
