@@ -64,51 +64,6 @@ impl PlaneY {
         self.y
     }
 }
-/// 多角形をPlanePointのVectorで表す。
-#[derive(Clone, Debug, PartialEq)]
-pub struct Polygon {
-    points:Vec<PlanePoint>
-}
-
-impl Polygon {
-    fn new(points:Vec<PlanePoint>) -> Result<Polygon,String> {
-        if points.len() < 3{
-            return Err(format!("pointsの要素が{}個しかありません。3個以上が必要です。",points.len()));
-        } 
-        Ok(Polygon{points:points})
-    }
-    pub fn get_triangle_area(&self) -> Result<f64, String> {
-        let points = &self.points;
-        if points.len() != 3{
-            return Err("pointsは3点でなければいけません。".to_string())
-        }
-        let p1 = points[0];
-        let p2 = points[1];
-        let p3 = points[2];
-        let zone_1 = p1.get_zone();
-        let zone_2 = p2.get_zone();
-        let zone_3 = p3.get_zone();
-        if zone_1 != zone_2 || zone_2 != zone_3 || zone_3 != zone_1 {
-            return Err(format!("3点の座標系が{:?},{:?},{:?}と異なっています。", zone_1, zone_2, zone_3 ));
-        } 
-        let (p1_px, p1_py) = p1.get_point();
-        let (p2_px, p2_py) = p2.get_point();
-        let (p3_px, p3_py) = p3.get_point();
-        let p1_x = p1_px.get();
-        let p1_y = p1_py.get();
-        let p2_x = p2_px.get();
-        let p2_y = p2_py.get();
-        let p3_x = p3_px.get();
-        let p3_y = p3_py.get();
-        let delta1 = (p1_y - p2_y) / (p1_x - p2_x);
-        let delta2 = (p1_y - p3_y) / (p1_x - p3_x);
-        // s  = 1/2 |sigma(x_k * y_k+1 - x_k+1 * y_k))|
-        let s1 = p1_x * p2_y - p2_x * p1_y;
-        let s2 = p2_x * p3_y - p3_x * p2_y;
-        let s3 = p3_x * p1_y - p1_x * p3_y;
-        Ok(0.5 * (s1 + s2 + s3).abs())
-    }
-}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PlanePoint {
@@ -136,13 +91,58 @@ impl PlanePoint {
                 start_zone, end_zone
             ));
         }
-        let (start_px, start_py) = self.get_point();
-        let (end_px, end_py) = target.get_point();
-        let start_x = start_px.get();
-        let start_y = start_py.get();
-        let end_x = end_px.get();
-        let end_y = end_py.get();
+        let start_x = self.x();
+        let start_y = self.y();
+        let end_x = target.x();
+        let end_y = target.y();
         Ok(((end_x - start_x).powf(2.0) + (end_y - start_y).powf(2.0)).powf(0.5))
+    }
+    pub fn x(&self) -> f64 {
+        self.x.get()
+    }
+
+    pub fn y(&self) -> f64 {
+        self.y.get()
+    }
+}
+
+/// 多角形をPlanePointのVectorで表す。
+#[derive(Clone, Debug, PartialEq)]
+pub struct Polygon {
+    points: Vec<PlanePoint>,
+}
+
+impl Polygon {
+    pub fn new(points: Vec<PlanePoint>) -> Result<Polygon, String> {
+        if points.len() < 3 {
+            return Err(format!(
+                "pointsの要素が{}個しかありません。3個以上が必要です。",
+                points.len()
+            ));
+        }
+        let zone = points[0].get_zone();
+        for (i, point) in points.iter().enumerate().skip(1) {
+            if point.get_zone() != zone {
+                return Err(format!("{}番目のpointがzone:{:?}と違います。", i, zone));
+            }
+        }
+        Ok(Polygon { points })
+    }
+    /// 多角形の面積をplane pointsのベクトルから算出する。
+    pub fn get_area(&self) -> f64 {
+        let points = &self.points;
+        let point_len = points.len();
+        let mut sum: f64 = 0.0;
+        for i in 0..point_len {
+            let j = (i + 1) % point_len;
+            let point_i_x = points[i].x();
+            let point_i_y = points[i].y();
+            let point_j_x = points[j].x();
+            let point_j_y = points[j].y();
+            sum += point_i_x * point_j_y - point_j_x * point_i_y;
+        }
+        // s = 1/2 |sigma x_i * y_j - x_j * y_i|
+        sum.abs() / 2.0
     }
 }
 
@@ -207,6 +207,7 @@ mod test {
             PlaneY::new(1.0).unwrap(),
         );
         let distance1 = p1.get_distance(p2).unwrap();
+        assert_eq!(distance1, 1.0);
         let p3 = PlanePoint::new(
             Zone::IX,
             PlaneX::new(3.0).unwrap(),
@@ -266,7 +267,98 @@ mod test {
         );
         let points = vec![p1, p2, p3];
         let poly1 = Polygon::new(points).unwrap();
-        let area = poly1.get_triangle_area().unwrap();
+        let area = poly1.get_area();
         assert_eq!(area, 6.0);
+    }
+    #[test]
+    fn test_get_area() {
+        let p1 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p2 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p3 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(2.0).unwrap(),
+            PlaneY::new(2.0).unwrap(),
+        );
+        let p4 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(2.0).unwrap(),
+        );
+        let polygon: Polygon = Polygon::new(vec![p1, p2, p3, p4]).unwrap();
+        assert_eq!(polygon.get_area(), 4.0);
+    }
+
+    #[test]
+    fn test_get_area_reverse() {
+        let p1 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p2 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(-2.0).unwrap(),
+        );
+        let p3 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(-2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p4 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(2.0).unwrap(),
+        );
+        let polygon: Polygon = Polygon::new(vec![p1, p2, p3, p4]).unwrap();
+        assert_eq!(polygon.get_area(), 8.0);
+    }
+
+    #[test]
+    fn test_polygon_new_different_zone() {
+        let p1 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p2 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(-2.0).unwrap(),
+        );
+        let p3 = PlanePoint::new(
+            Zone::I,
+            PlaneX::new(-2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p4 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(2.0).unwrap(),
+        );
+        assert!(Polygon::new(vec![p1, p2, p3, p4]).is_err());
+    }
+
+    #[test]
+    fn test_polygon_new_less_points() {
+        let p1 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(2.0).unwrap(),
+            PlaneY::new(0.0).unwrap(),
+        );
+        let p2 = PlanePoint::new(
+            Zone::IX,
+            PlaneX::new(0.0).unwrap(),
+            PlaneY::new(-2.0).unwrap(),
+        );
+        assert!(Polygon::new(vec![p1, p2]).is_err());
     }
 }
