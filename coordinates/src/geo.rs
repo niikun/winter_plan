@@ -71,8 +71,33 @@ mod test {
 
     #[test]
     fn test_wrong_lat() {
-        let value = -200.0;
-        assert!(Latitude::new(value).is_err());
+        let v1 = -90.1;
+        let v2 = 90.1;
+        let v3 = 90.0;
+        let v4 = -90.0;
+        let v5 = f64::NAN;
+        let v6 = f64::INFINITY;
+        assert!(Latitude::new(v1).is_err());
+        assert!(Latitude::new(v2).is_err());
+        assert!(Latitude::new(v3).is_ok());
+        assert!(Latitude::new(v4).is_ok());
+        assert!(Latitude::new(v5).is_err());
+        assert!(Latitude::new(v6).is_err());
+    }
+    #[test]
+    fn test_wrong_lon() {
+        let v1 = -180.1;
+        let v2 = 180.1;
+        let v3 = 180.0;
+        let v4 = -180.0;
+        let v5 = f64::NAN;
+        let v6 = f64::INFINITY;
+        assert!(Longitude::new(v1).is_err());
+        assert!(Longitude::new(v2).is_err());
+        assert!(Longitude::new(v3).is_ok());
+        assert!(Longitude::new(v4).is_ok());
+        assert!(Longitude::new(v5).is_err());
+        assert!(Longitude::new(v6).is_err());
     }
 
     #[test]
