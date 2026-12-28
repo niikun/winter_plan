@@ -117,7 +117,7 @@ impl Polygon {
             return Err(CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len())));
         }
         let zone = points[0].get_zone();
-        for (i, point) in points.iter().enumerate().skip(1) {
+        for point in points.iter().skip(1) {
             if point.get_zone() != zone {
                 return Err(CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len())));
             }
