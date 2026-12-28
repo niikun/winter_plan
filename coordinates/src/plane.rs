@@ -37,7 +37,7 @@ pub struct PlaneX {
 impl PlaneX {
     pub fn new(x: f64) -> Result<Self, CoordError> {
         if !x.is_finite() {
-            CoordError::InvalidValue(format!("{:?}は不正な数字です。",x))
+            Err(CoordError::InvalidValue(format!("{:?}は不正な数字です。",x)))
         } else {
             Ok(PlaneX { x })
         }
@@ -56,7 +56,7 @@ pub struct PlaneY {
 impl PlaneY {
     pub fn new(y: f64) -> Result<Self, CoordError> {
         if !y.is_finite() {
-            CoordError::InvalidValue(format!("{:?}は不正な数字です。",y))
+            Err(CoordError::InvalidValue(format!("{:?}は不正な数字です。",y)))
         } else {
             Ok(PlaneY { y })
         }
@@ -88,7 +88,7 @@ impl PlanePoint {
         let start_zone = self.get_zone();
         let end_zone = target.get_zone();
         if start_zone != end_zone {
-            return CoordError::DifferentZone(format!("{:?}と{:?}が異なっています。",start_zone, end_zone));
+            return Err(CoordError::DifferentZone(format!("{:?}と{:?}が異なっています。",start_zone, end_zone)));
         }
         let start_x = self.x();
         let start_y = self.y();
@@ -114,12 +114,12 @@ pub struct Polygon {
 impl Polygon {
     pub fn new(points: Vec<PlanePoint>) -> Result<Polygon, CoordError> {
         if points.len() < 3 {
-            return CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len()));
+            return Err(CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len())));
         }
         let zone = points[0].get_zone();
         for (i, point) in points.iter().enumerate().skip(1) {
             if point.get_zone() != zone {
-                return CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len()));
+                return Err(CoordError::InsufficientPoints(format!("pointsの数が{:?}点しかありません。pointsは3点以上必要です。",points.len())));
             }
         }
         Ok(Polygon { points })

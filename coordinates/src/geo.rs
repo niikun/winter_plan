@@ -1,3 +1,5 @@
+use crate::{CoordError};
+
 /// 地理座標系の緯度。-90.0<= lat <= 90.0
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Latitude {
@@ -5,15 +7,11 @@ pub struct Latitude {
 }
 
 impl Latitude {
-    pub fn new(latitude: f64) -> Result<Self, String> {
+    pub fn new(latitude: f64) -> Result<Self, CoordError> {
         if (-90.0..=90.0).contains(&latitude) {
             Ok(Latitude { latitude })
         } else {
-            let error = format!(
-                "latitude:{:?}は、‐90.0~90.0の範囲のfloatでなければいけません。",
-                latitude
-            );
-            Err(error)
+            Err(CoordError::OutOfRange(format!("{:?}は不正な数字です。",latitude)))
         }
     }
 
@@ -29,15 +27,11 @@ pub struct Longitude {
 }
 
 impl Longitude {
-    pub fn new(longitude: f64) -> Result<Self, String> {
+    pub fn new(longitude: f64) -> Result<Self, CoordError> {
         if (-180.0..=180.0).contains(&longitude) {
             Ok(Longitude { longitude })
         } else {
-            let error = format!(
-                "longitude:{:?}は、‐180.0~180.0の範囲のfloatでなければいけません。",
-                longitude
-            );
-            Err(error)
+            Err(CoordError::OutOfRange(format!("{:?}は不正な数字です。",longitude)))
         }
     }
 
