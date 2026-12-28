@@ -1,5 +1,10 @@
 #[derive(Debug)]
 enum Message {
+    Resize,
+    Move,
+    Echo,
+    ChangeColor,
+    Quit
     // TODO: 下で使われているメッセージの種類をいくつか定義してください。
 }
 

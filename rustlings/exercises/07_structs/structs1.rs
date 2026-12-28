@@ -1,9 +1,14 @@
 struct ColorRegularStruct {
     // TODO: テスト `regular_structs` が期待するフィールドを追加してください。
     // フィールドはどの型にすべきでしょうか？ RGB の色の最小値と最大値はいくつでしょうか？
+    red: i32,
+    green: i32,
+    blue:i32
+
 }
 
-struct ColorTupleStruct(/* TODO: Add the fields that the test `tuple_structs` expects */);
+#[derive(PartialEq)]
+struct ColorTupleStruct(i32,i32,i32);
 
 #[derive(Debug)]
 struct UnitStruct;
@@ -19,7 +24,7 @@ mod tests {
     #[test]
     fn regular_structs() {
         // TODO: 通常の構造体のインスタンスを作ってください。
-        // let green =
+        let green = ColorRegularStruct{red:0,green:255,blue:0};
 
         assert_eq!(green.red, 0);
         assert_eq!(green.green, 255);
@@ -29,7 +34,7 @@ mod tests {
     #[test]
     fn tuple_structs() {
         // TODO: タプル構造体のインスタンスを作ってください。
-        // let green =
+        let green =ColorTupleStruct(0,255,0);
 
         assert_eq!(green.0, 0);
         assert_eq!(green.1, 255);
@@ -39,9 +44,11 @@ mod tests {
     #[test]
     fn unit_structs() {
         // TODO: ユニット構造体のインスタンスを作ってください。
-        // let unit_struct =
+        let unit_struct = UnitStruct;
         let message = format!("{unit_struct:?}s are fun!");
 
         assert_eq!(message, "UnitStructs are fun!");
     }
 }
+
+    

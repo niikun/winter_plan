@@ -24,13 +24,16 @@ impl Package {
     }
 
     // TODO: 関数のシグネチャに正しい戻り値の型を追加してください。
-    fn is_international(&self) {
+    fn is_international(&self) ->bool {
         // TODO: このメソッドを使うテストを読んで、荷物がいつ国際扱いに
         // なるかを調べてください。
+        self.sender_country != self.recipient_country
     }
 
     // TODO: 関数のシグネチャに正しい戻り値の型を追加してください。
-    fn get_fees(&self, cents_per_gram: u32) {
+    fn get_fees(&self, cents_per_gram: u32) ->u32{
+        let weight:u32 = self.weight_in_grams;
+        cents_per_gram * weight
         // TODO: 荷物の料金を計算してください。
     }
 }
