@@ -34,7 +34,7 @@ pub fn to_points(pd:&PointData) -> Vec<Point> {
             .collect()
 }
 
-pub fn z_histogram(pd:&PointData, scale:u64) -> Result<Vec<(u64,u64)>, Box<dyn Error>> {
+pub fn z_histogram(pd:&PointData, scale:u64) -> Vec<(u64,u64)> {
     let mut hists = HashMap::new();
     pd.z().for_each(|z| {
         let z_scaled = z as u64 / scale;
@@ -43,12 +43,23 @@ pub fn z_histogram(pd:&PointData, scale:u64) -> Result<Vec<(u64,u64)>, Box<dyn E
     });
     let mut sorted:Vec<(u64, u64)> = hists.into_iter().collect();
     sorted.sort_by_key(|&(k, _)|k);
-    Ok(sorted)
+    sorted
 }
 
 #[cfg(test)]
 mod test{
     use super::*;
+    #[test]
+    fn test_z_hist() {
+        let path = "../datas/09KC7495.las";
+        let pd = load(path).unwrap();
+        let points = to_points(&pd);
+        let point_counts = points.len();
+        let hists = z_histogram(&pd, 5u64);
+        let mut hist_counts = 0;
+        hists.iter().for_each(|(_, c)| hist_counts += c);
+        assert_eq!(point_counts as u64, hist_counts);
+    }
 
 }
 
